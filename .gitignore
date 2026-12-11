@@ -1,0 +1,10 @@
+build/
+node_modules/
+android/assets/
+*.keystore
+*.jks
+pass.txt
+*.log
+.DS_Store
+video/frames/
+video/*.mp4

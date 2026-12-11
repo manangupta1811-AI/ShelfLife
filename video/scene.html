@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShelfLife demo frame</title>
+<style>
+  @font-face { font-family: 'Fraunces'; src: url('../app/assets/fonts/fraunces-latin.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../app/assets/fonts/manrope-latin.woff2') format('woff2'); font-weight: 200 800; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B1512; color: #F2F6F1;
+    font-family: 'Manrope', system-ui, sans-serif; }
+  .stage { position: relative; width: 1920px; height: 1080px;
+    background:
+      radial-gradient(70% 55% at 8% -6%, rgba(198,247,111,.16), transparent 62%),
+      radial-gradient(55% 45% at 102% 4%, rgba(127,209,247,.12), transparent 60%),
+      #0B1512; }
+  .grain { position: absolute; inset: 0; opacity: .5;
+    background-image: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 4px 4px; }
+
+  .col { position: absolute; left: 140px; top: 176px; width: 900px; }
+  .kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 21px; letter-spacing: .16em;
+    text-transform: uppercase; color: #9BAEA6; margin-bottom: 34px; }
+  .kicker i { width: 10px; height: 10px; border-radius: 50%; background: #C6F76F; display: block;
+    box-shadow: 0 0 0 6px rgba(198,247,111,.16); }
+  h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 76px; line-height: 1.04;
+    letter-spacing: -.025em; margin-bottom: 30px; }
+  h1 em { font-style: normal; color: #C6F76F; }
+  p { font-size: 31px; line-height: 1.42; color: #C7D5CE; max-width: 830px; }
+  .src { margin-top: 34px; font-size: 20px; color: #71857C; letter-spacing: .02em; }
+
+  .phone-wrap { position: absolute; right: 118px; top: 96px; width: 452px; height: 900px; }
+  .phone { width: 100%; height: 100%; border-radius: 46px; border: 1px solid rgba(242,246,241,.14);
+    box-shadow: 0 50px 90px -40px rgba(0,0,0,.95), 0 0 0 10px rgba(11,21,18,.9);
+    overflow: hidden; background: #0B1512; }
+  .phone img { width: 100%; display: block; }
+  .glow { position: absolute; inset: -80px -60px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(198,247,111,.20), transparent 70%); z-index: -1; }
+
+  .center { position: absolute; left: 140px; right: 140px; top: 50%; transform: translateY(-52%); }
+  .center h1 { font-size: 92px; max-width: 1500px; }
+  .center p { font-size: 36px; max-width: 1180px; }
+
+  .foot { position: absolute; left: 140px; right: 140px; bottom: 54px; display: flex; align-items: center;
+    justify-content: space-between; font-size: 19px; color: #5E7169; letter-spacing: .1em; text-transform: uppercase; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: #C6F76F; opacity: .85; }
+  .mark { display: inline-flex; align-items: center; gap: 10px; color: #8FA79D; }
+  .mark svg { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grain"></div>
+  <div id="content"></div>
+  <div class="foot">
+    <span class="mark">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3.4" y="8.2" width="4.6" height="9.4" rx="2.3" fill="#FF7E5F"/><rect x="9.4" y="5.4" width="4.6" height="12.2" rx="2.3" fill="#C6F76F"/><rect x="15.4" y="10.6" width="4.6" height="7" rx="2.3" fill="#7FD1F7"/><path d="M3 19.4h18" stroke="#3A5A4C" stroke-width="1.6" stroke-linecap="round"/></svg>
+      ShelfLife
+    </span>
+    <span id="scene-no"></span>
+  </div>
+  <div class="bar" id="bar"></div>
+</div>
+
+<script>
+const SHOTS = 'shots/';
+const SCENES = [
+  { t: 'card', kicker: 'The problem', h: 'Every home has a drawer of medicines nobody will finish.',
+    p: 'Half a strip of antibiotics. A syrup from last winter. A painkiller left over from a surgery.' },
+  { t: 'card', kicker: 'Where it goes', h: 'The bin, or the drain. Both put the drug into soil and water.',
+    p: 'India has no nationwide household collection, so those two habits are the default.' },
+  { t: 'shot', img: '07-learn-flush', kicker: 'The rule that already exists', h: '17 medicines a household <em>should</em> flush.',
+    p: 'CDSCO, India\'s drug regulator, published its disposal guidance in 2025: designated drug take-back sites that states and chemists\' associations may set up, and a short flush list for medicines that are dangerous in the house.',
+    src: 'Source: CDSCO Guidance Document on Disposal of Expired/Unused Drugs, 2025 - Annexure D' },
+  { t: 'shot', img: '08-learn-order', kicker: 'And the rest', h: 'Take-back first. The bin is a last resort.',
+    p: 'Almost nobody has read that document. ShelfLife turns it into something a family can use.' },
+  { t: 'shot', img: '01-shelf', kicker: 'The app', h: 'Your shelf, and what needs you now.',
+    p: 'Expiring, expired and past its use-by are three different states, because they lead to three different actions.' },
+  { t: 'shot', img: '10-add', kicker: 'Ten seconds', h: 'Name, strength, form, expiry month.',
+    p: 'Add the opened date and the label\'s own use-by, because an opened syrup can expire long before its printed date.' },
+  { t: 'shot', img: '02-item-flush', kicker: 'One route per medicine', h: 'On the regulator\'s flush list.',
+    p: 'Numbered steps, a reason in plain language, and the annexure it comes from. This is the one case where flushing is the right call.',
+    src: 'Source: CDSCO 2025 - Annexure D' },
+  { t: 'shot', img: '03-item-takeback', kicker: 'The ordinary case', h: 'Hand it to a take-back point.',
+    p: 'With the sealed-bin method shown as a fallback, and only as a fallback.', src: 'Source: CDSCO 2025, US FDA' },
+  { t: 'shot', img: '04-item-sharps', kicker: 'Ordered rules', h: 'A needle is never a bin item.',
+    p: 'A cytotoxic medicine is never a bin item either, and no antibiotic is sent to a drain. The order of the rules is the safety property.',
+    src: 'Source: Bio-Medical Waste Management Rules, 2016' },
+  { t: 'shot', img: '06-slip', kicker: 'One trip', h: 'Everything groups by route.',
+    p: 'A slip for the counter that carries no patient details, and a message ready to ask a chemist whether they take medicines back.' },
+  { t: 'shot', img: '09-more', kicker: 'Quiet by default', h: 'One nudge a day, only when something is due.',
+    p: 'Offline. No account, no server, no analytics. The shelf is mirrored on the phone, and a backup file restores it.' },
+  { t: 'card', kicker: 'ShelfLife', h: 'Guidance, not medical advice. A prototype.',
+    p: 'Rules from CDSCO 2025, the WHO and the US FDA, cited inside the app. No pharmacist has reviewed the routes yet, so the app says so on every screen. Free, offline, under 250 KB.' }
+];
+
+const n = Number(new URLSearchParams(location.search).get('n') || 1);
+const s = SCENES[n - 1];
+const content = document.getElementById('content');
+
+if (s.t === 'card') {
+  content.innerHTML = '<div class="center"><div class="kicker"><i></i>' + s.kicker + '</div>' +
+    '<h1>' + s.h + '</h1><p>' + s.p + '</p></div>';
+} else {
+  content.innerHTML = '<div class="col"><div class="kicker"><i></i>' + s.kicker + '</div>' +
+    '<h1>' + s.h + '</h1><p>' + s.p + '</p>' + (s.src ? '<div class="src">' + s.src + '</div>' : '') + '</div>' +
+    '<div class="phone-wrap"><div class="glow"></div><div class="phone"><img src="' + SHOTS + s.img + '.png"></div></div>';
+}
+
+document.getElementById('scene-no').textContent = String(n).padStart(2, '0') + ' / ' + String(SCENES.length).padStart(2, '0');
+document.getElementById('bar').style.width = (n / SCENES.length * 100) + '%';
+</script>
+</body>
+</html>
